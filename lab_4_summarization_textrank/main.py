@@ -204,11 +204,10 @@ class SentencePreprocessor:
         if not isinstance(text, str):
             raise IncorrectArgumentError("Incorrect input value")
 
-        cleaned_chars = []
-        for char in text.lower():
-            if char not in self._punctuation:
-                cleaned_chars.append(char)
-        cleaned = "".join(cleaned_chars)
+        cleaned = text.lower()
+
+        for punc in self._punctuation:
+            cleaned = cleaned.replace(punc, "")
 
         return tuple(cleaned.split())
 
@@ -259,12 +258,34 @@ class SentencePreprocessor:
         if not isinstance(text, str):
             raise IncorrectArgumentError("Incorrect input value")
 
-        normalized = re.sub(r"\s+", " ", text).strip()
-        sentences = re.split(r"(?<=[.!?])\s+(?=[A-ZА-ЯЁ])", normalized)
+        normalized = text.replace("\n", " ")
+        while "  " in normalized:
+            normalized = normalized.replace("  ", " ")
+        normalized = normalized.strip()
+
+        sentences_text = []
+        current = ""
+
+        i = 0
+        while i < len(normalized):
+            current += normalized[i]
+            if normalized[i] in ".!?":
+                j = i + 1
+                while j < len(normalized) and normalized[j] == " ":
+                    j += 1
+                if j < len(normalized) and normalized[j].isupper():
+                    sentences_text.append(current.strip())
+                    current = ""
+                    i = j
+                    continue
+            i += 1
+
+        if current.strip():
+            sentences_text.append(current.strip())
 
         return tuple(
             Sentence(sentence, pos)
-            for pos, sentence in enumerate(sentences) if sentence
+            for pos, sentence in enumerate(sentences_text) if sentence
         )
 
     def get_sentences(self, text: str) -> tuple[Sentence, ...]:
@@ -460,11 +481,13 @@ class TextGraph:
         if not isinstance(vertex, Sentence):
             raise IncorrectArgumentError("Incorrect input value")
 
-        if vertex not in self._vertices:
-            for row in self._matrix:
-                row.append(0.0)
-            self._vertices.append(vertex)
-            self._matrix.append([0.0] * len(self._vertices))
+        if vertex in self._vertices:
+            return
+
+        for row in self._matrix:
+            row.append(0.0)
+        self._vertices.append(vertex)
+        self._matrix.append([0.0] * len(self._vertices))
 
     def build(self, sentences: Sequence[Sentence]) -> None:
         """
