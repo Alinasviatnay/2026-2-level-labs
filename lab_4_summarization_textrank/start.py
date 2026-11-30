@@ -9,6 +9,7 @@ from lab_4_summarization_textrank.main import (
     SentenceEncoder,
     SentencePreprocessor,
     TextGraph,
+    TextRankSummarizer,
 )
 
 
@@ -34,11 +35,18 @@ def main() -> None:
 
     graph = TextGraph()
     graph.build(sentences)
-    summarizer = NaiveSummarizer(graph)
-    result = summarizer.summarize(5)
+
+    naive_summarizer = NaiveSummarizer(graph)
+    text_rank_summarizer = TextRankSummarizer(graph)
+    text_rank_summarizer.train()
+    summarizers = (naive_summarizer, text_rank_summarizer)
+
+    result = []
+    for summarizer in summarizers:
+        summary = summarizer.summarize(5)
+        result.append(summary)
 
     assert result
-
 
 if __name__ == "__main__":
     main()
