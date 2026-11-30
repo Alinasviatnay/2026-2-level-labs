@@ -695,12 +695,10 @@ class TextRankSummarizer(NaiveSummarizer):
             str: String representation of the TextRank summarizer.
         """
         return (
-            f"TextRankSummarizer(\n"
-            f"   graph={self._graph},\n"
-            f"   damping_factor={self._damping_factor},\n"
-            f"   convergence_threshold={self._convergence_threshold},\n"
-            f"   max_iter={self._max_iter}\n"
-            f")"
+            f"TextRankSummarizer(graph={self._graph}, "
+            f"damping_factor={self._damping_factor}, "
+            f"convergence_threshold={self._convergence_threshold}, "
+            f"max_iter={self._max_iter})"
         )
 
     def _get_top_n_sentences(self, n: int) -> tuple[Sentence, ...]:
@@ -768,7 +766,10 @@ class TextRankSummarizer(NaiveSummarizer):
                 incidental_vertices = []
 
                 for other_vertex in self._graph.get_vertices():
-                    if vertex != other_vertex and self._graph.get_similarity_score(vertex, other_vertex) > 0:
+                    if (
+                        vertex != other_vertex
+                        and self._graph.get_similarity_score(vertex, other_vertex) > 0
+                    ):
                         incidental_vertices.append(other_vertex)
 
                 self._update_vertex_score(vertex, incidental_vertices, prev_score)
