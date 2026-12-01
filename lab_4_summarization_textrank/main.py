@@ -745,7 +745,7 @@ class TextRankSummarizer(NaiveSummarizer):
         for v_j in incidental_vertices:
             num_connections = self._graph.calculate_inout_score(v_j)
             score = current_scores[v_j]
-            sum_score += score/num_connections
+            sum_score += score / num_connections
 
         result = (1 - self._damping_factor) + self._damping_factor * sum_score
         self._scores[vertex] = result
