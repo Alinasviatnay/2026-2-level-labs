@@ -261,29 +261,32 @@ class SentencePreprocessor:
             normalized = normalized.replace("  ", " ")
         normalized = normalized.strip()
 
+        split_positions = []
+        for i in range(1, len(normalized)):
+            if normalized[i - 1] in (".", "!", "?"):
+                if normalized[i] == " ":
+                    j = i
+                    while j < len(normalized) and normalized[j] == " ":
+                        j += 1
+
+                    if j < len(normalized) and normalized[j].isupper():
+                        split_positions.append(i)
+
         sentences_text = []
-        current = ""
+        start = 0
+        for pos in split_positions:
+            sentence = normalized[start:pos].strip()
+            if sentence:
+                sentences_text.append(sentence)
+            start = pos + 1
 
-        i = 0
-        while i < len(normalized):
-            current += normalized[i]
-            if normalized[i] in ".!?":
-                j = i + 1
-                while j < len(normalized) and normalized[j] == " ":
-                    j += 1
-                if j < len(normalized) and normalized[j].isupper():
-                    sentences_text.append(current.strip())
-                    current = ""
-                    i = j
-                    continue
-            i += 1
-
-        if current.strip():
-            sentences_text.append(current.strip())
+        last_sentence = normalized[start:].strip()
+        if last_sentence:
+            sentences_text.append(last_sentence)
 
         return tuple(
-            Sentence(sentence, pos)
-            for pos, sentence in enumerate(sentences_text) if sentence
+            Sentence(sentence, position)
+            for position, sentence in enumerate(sentences_text) if sentence
         )
 
     def get_sentences(self, text: str) -> tuple[Sentence, ...]:

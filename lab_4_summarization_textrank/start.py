@@ -45,9 +45,9 @@ def main() -> None:
     for summarizer in summarizers:
         summary = summarizer.summarize(5)
         result.append(summary)
-        print(f"\n--- Результат от {summarizer.__class__.__name__} ---")
+        print(f"\nThe result of {summarizer.__class__.__name__}:")
         print(summary)
-        print("-" * 50)
+        print(" " * 50)
 
     assert result
 
