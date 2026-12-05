@@ -261,24 +261,18 @@ class SentencePreprocessor:
             normalized = normalized.replace("  ", " ")
         normalized = normalized.strip()
 
-        split_positions = []
-        for i in range(1, len(normalized)):
-            if normalized[i - 1] in (".", "!", "?"):
-                if normalized[i] == " ":
-                    j = i
-                    while j < len(normalized) and normalized[j] == " ":
-                        j += 1
-
-                    if j < len(normalized) and normalized[j].isupper():
-                        split_positions.append(i)
-
         sentences_text = []
         start = 0
-        for pos in split_positions:
-            sentence = normalized[start:pos].strip()
-            if sentence:
-                sentences_text.append(sentence)
-            start = pos + 1
+
+        for i in range(len(normalized) - 1):
+            if normalized[i] in ".!?" and normalized[i + 1] == " ":
+                j = i + 1
+                while j < len(normalized) and normalized[j] == " ":
+                    j += 1
+
+                if j < len(normalized) and normalized[j].isupper():
+                    sentences_text.append(normalized[start:i+1].strip())
+                    start = j
 
         last_sentence = normalized[start:].strip()
         if last_sentence:
@@ -747,11 +741,9 @@ class TextRankSummarizer(NaiveSummarizer):
         sum_score = 0.0
         for v_j in incidental_vertices:
             num_connections = self._graph.calculate_inout_score(v_j)
-            score = current_scores[v_j]
-            sum_score += score / num_connections
+            sum_score += current_scores[v_j] / num_connections
 
-        result = (1 - self._damping_factor) + self._damping_factor * sum_score
-        self._scores[vertex] = result
+        self._scores[vertex] = (1 - self._damping_factor) + self._damping_factor * sum_score
 
     def train(self) -> None:
         """
